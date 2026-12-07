@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudAgenda — criação de agendas, planners e miolos</title>
+<meta name="description" content="Programa para Windows que monta agendas, planners e miolos completos: datas automáticas, páginas especiais, editor visual, PDF vetorial e atualização automática.">
+<meta name="theme-color" content="#0b1f3a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="CloudAgenda — criação de agendas, planners e miolos">
+<meta property="og:description" content="Monte o miolo, personalize as páginas e exporte em PDF pronto para imprimir. Para Windows, com atualização automática.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --noite:#0b1f3a;
+  --noite2:#12305a;
+  --azul:#1d6fd8;
+  --ciano:#17b8c9;
+  --papel:#f6f9fc;
+  --branco:#fff;
+  --linha:#d8e2ee;
+  --texto:#14243a;
+  --cinza:#54657c;
+  --corte:#ff7a1a;
+  --f:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --t:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font:17px/1.6 var(--f);color:var(--texto);background:var(--papel);overflow-x:hidden}
+a{color:inherit}
+img,svg{display:block;max-width:100%}
+.w{width:min(1120px,calc(100% - 40px));margin:auto}
+h1,h2,h3{font-family:var(--t);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,42px)}
+.sub{color:var(--cinza);max-width:60ch;margin-top:12px}
+section{padding:88px 0}
+
+header{position:sticky;top:0;z-index:9;background:rgba(11,31,58,.94);backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.06)}
+header .w{display:flex;align-items:center;gap:26px;height:64px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;margin-right:auto}
+.marca-ico{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--ciano),var(--azul));display:grid;place-items:center;flex-shrink:0}
+.marca-ico svg{width:20px;height:20px;color:#fff}
+nav a{text-decoration:none;color:#c5d6ee;font-size:15px;margin-left:22px;transition:color .15s}
+nav a:hover{color:#fff}
+
+.b{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid transparent;transition:transform .15s,background .15s,border-color .15s}
+.b:hover{transform:translateY(-2px)}
+.b:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--corte);outline-offset:3px}
+.b.p{background:var(--corte);color:#2a1200}
+.b.p:hover{background:#ff8f3f}
+.b.s{border-color:rgba(255,255,255,.35);color:#fff}
+.b.s:hover{border-color:#fff}
+.b svg{width:20px;height:20px;flex-shrink:0}
+
+.hero{background:radial-gradient(900px 500px at 80% 10%,#1a4c8c 0,transparent 70%),var(--noite);color:#fff;padding:84px 0 110px}
+.hero .w{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+h1{font-size:clamp(38px,5.6vw,64px);font-weight:800}
+.hero p{color:#c5d6ee;font-size:19px;margin:20px 0 30px;max-width:46ch}
+.acoes{display:flex;gap:14px;flex-wrap:wrap}
+.meta{margin-top:16px;font-size:14.5px;color:#93acd0;min-height:22px}
+
+.mesa{background:#f2f6fb;border-radius:18px;padding:18px;box-shadow:0 30px 70px -25px #000}
+.linha-anim{stroke-dasharray:1;stroke-dashoffset:1;animation:desenha 5.5s ease-in-out infinite}
+.destaque-dia{animation:pulsa 5.5s ease-in-out infinite}
+@keyframes desenha{0%,10%{stroke-dashoffset:1}55%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
+@keyframes pulsa{0%,35%{opacity:.25}55%,85%{opacity:1}100%{opacity:.25}}
+
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.c{background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:24px;transition:transform .15s,box-shadow .15s}
+.c:hover{transform:translateY(-2px);box-shadow:0 16px 36px -24px rgba(11,31,58,.35)}
+.c svg{width:38px;height:38px;color:var(--azul);margin-bottom:14px}
+.c h3{font-size:19px;margin-bottom:6px}
+.c p{color:var(--cinza);font-size:16px}
+
+.faixa{background:var(--branco);border-block:1px solid var(--linha)}
+.d2{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center}
+.painel-mock{background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:22px;box-shadow:0 20px 60px -28px rgba(11,31,58,.45)}
+
+ul.k{list-style:none;padding:0;margin-top:24px;display:grid;gap:12px}
+ul.k li{padding-left:30px;position:relative;color:var(--cinza)}
+ul.k b{color:var(--texto)}
+ul.k li::before{content:"";position:absolute;left:2px;top:9px;width:14px;height:7px;border:solid var(--corte);border-width:0 0 3px 3px;transform:rotate(-45deg)}
+
+.rol{overflow-x:auto;margin-top:34px;border:1px solid var(--linha);border-radius:14px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:14px 20px;border-bottom:1px solid var(--linha)}
+tr:last-child td{border:0}
+th{font-size:14px;color:var(--cinza)}
+.e{font-size:14px;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap}
+.ok{background:#d8f4e2;color:#0c6b37}
+.t{background:#fff0d6;color:#865100}
+
+ol.p{counter-reset:n;list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+ol.p li{counter-increment:n;border-top:2px dashed var(--azul);padding-top:18px}
+ol.p li::before{content:counter(n);font:800 34px var(--t);color:var(--azul)}
+ol.p h3{margin:6px 0}
+ol.p p{color:var(--cinza);font-size:16px}
+
+details{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:16px 20px;margin-top:10px}
+summary{cursor:pointer;font-weight:650}
+details p{color:var(--cinza);margin-top:8px}
+
+.fim{background:var(--noite);color:#fff;text-align:center}
+.fim .sub{color:#c5d6ee;margin:12px auto 30px}
+.fim .acoes{justify-content:center}
+.fim-ico{width:84px;height:84px;border-radius:20px;background:linear-gradient(135deg,var(--ciano),var(--azul));display:grid;place-items:center;margin:0 auto 22px;box-shadow:0 20px 50px -15px rgba(23,184,201,.45)}
+.fim-ico svg{width:46px;height:46px;color:#fff}
+
+footer{background:#081729;color:#93acd0;padding:30px 0;font-size:14.5px;text-align:center}
+
+@media(max-width:860px){
+  .hero .w,.d2,.g3,ol.p{grid-template-columns:1fr}
+  nav{display:none}
+  section{padding:64px 0}
+  .hero{padding:56px 0 80px}
+  .b{width:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .linha-anim{stroke-dashoffset:0}
+  .destaque-dia{opacity:1}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="w">
+    <a class="marca" href="#topo">
+      <span class="marca-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+          <path d="M8 2v4M16 2v4M4 10h16"></path>
+          <path d="M8 14h3M8 17h6"></path>
+        </svg>
+      </span>
+      CloudAgenda
+    </a>
+    <nav>
+      <a href="#recursos">Recursos</a>
+      <a href="#fluxo">Como funciona</a>
+      <a href="#formatos">Saída</a>
+      <a href="#instalar">Instalar</a>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+  <div class="hero">
+    <div class="w">
+      <div>
+        <h1>Monte o miolo. Personalize. Imprima.</h1>
+        <p>O programa para Windows que cria agendas, planners e cadernos completos: datas automáticas, páginas especiais e PDF vetorial pronto para a gráfica.</p>
+        <div class="acoes">
+          <a class="b p" data-baixar href="https://github.com/cloudgraficaweb/cloudagenda-teste/releases/latest/download/CloudAgenda-Teste.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>
+            Baixar para Windows
+          </a>
+          <a class="b s" href="#recursos">Ver o que ele faz</a>
+        </div>
+        <p class="meta" id="release-meta">Windows 10 e 11, 64 bits. Portátil, sem instalador.</p>
+      </div>
+
+      <div class="mesa">
+        <svg viewBox="0 0 420 260" role="img" aria-label="Ilustração de uma agenda aberta com calendário e linhas de anotações">
+          <rect width="420" height="260" rx="10" fill="#fff"/>
+          <g stroke="#e6edf5"><path d="M0 40H420M0 80H420M0 120H420M0 160H420M0 200H420M0 240H420M60 0V260M120 0V260M180 0V260M240 0V260M300 0V260M360 0V260"/></g>
+
+          <!-- Agenda aberta -->
+          <rect x="34" y="24" width="172" height="212" rx="8" fill="#ffffff" stroke="#c9d5e4" stroke-width="2"/>
+          <rect x="214" y="24" width="172" height="212" rx="8" fill="#ffffff" stroke="#c9d5e4" stroke-width="2"/>
+
+          <!-- Wire-o / Espiral central -->
+          <g fill="#12305a">
+            <rect x="197" y="42" width="26" height="6" rx="3"/>
+            <rect x="197" y="66" width="26" height="6" rx="3"/>
+            <rect x="197" y="90" width="26" height="6" rx="3"/>
+            <rect x="197" y="114" width="26" height="6" rx="3"/>
+            <rect x="197" y="138" width="26" height="6" rx="3"/>
+            <rect x="197" y="162" width="26" height="6" rx="3"/>
+            <rect x="197" y="186" width="26" height="6" rx="3"/>
+            <rect x="197" y="210" width="26" height="6" rx="3"/>
+          </g>
+
+          <!-- Página esquerda: cabeçalho + mini calendário -->
+          <rect x="48" y="38" width="144" height="32" rx="6" fill="#1d6fd8"/>
+          <text x="60" y="59" font-family="Segoe UI,Arial" font-weight="700" font-size="13" fill="#fff">JANEIRO</text>
+          <text x="150" y="59" font-family="Segoe UI,Arial" font-weight="700" font-size="13" fill="#bfe2ff">2027</text>
+
+          <g fill="#d8e2ee">
+            <rect x="50" y="84" width="16" height="12" rx="3"/>
+            <rect x="71" y="84" width="16" height="12" rx="3"/>
+            <rect x="92" y="84" width="16" height="12" rx="3"/>
+            <rect x="113" y="84" width="16" height="12" rx="3"/>
+            <rect x="134" y="84" width="16" height="12" rx="3"/>
+            <rect x="155" y="84" width="16" height="12" rx="3"/>
+            <rect x="176" y="84" width="14" height="12" rx="3"/>
+
+            <rect x="50" y="102" width="16" height="12" rx="3"/>
+            <rect x="71" y="102" width="16" height="12" rx="3"/>
+            <rect x="92" y="102" width="16" height="12" rx="3" fill="#17b8c9"/>
+            <rect x="113" y="102" width="16" height="12" rx="3"/>
+            <rect x="134" y="102" width="16" height="12" rx="3"/>
+            <rect x="155" y="102" width="16" height="12" rx="3"/>
+            <rect x="176" y="102" width="14" height="12" rx="3"/>
+
+            <rect x="50" y="120" width="16" height="12" rx="3"/>
+            <rect x="71" y="120" width="16" height="12" rx="3"/>
+            <rect x="92" y="120" width="16" height="12" rx="3"/>
+            <rect x="113" y="120" width="16" height="12" rx="3"/>
+            <rect x="134" y="120" width="16" height="12" rx="3"/>
+            <rect x="155" y="120" width="16" height="12" rx="3"/>
+            <rect x="176" y="120" width="14" height="12" rx="3"/>
+          </g>
+          <rect class="destaque-dia" x="113" y="120" width="16" height="12" rx="3" fill="#ff7a1a"/>
+
+          <rect x="50" y="148" width="140" height="72" rx="6" fill="#f6f9fc" stroke="#d8e2ee"/>
+          <path d="M60 166H180M60 182H180M60 198H154" stroke="#b9c9dd" stroke-width="2" stroke-linecap="round"/>
+
+          <!-- Página direita: dia + pauta -->
+          <circle cx="248" cy="54" r="16" fill="#ff7a1a"/>
+          <text x="248" y="59" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="800" font-size="14" fill="#2a1200">15</text>
+          <rect x="272" y="44" width="96" height="9" rx="4" fill="#12305a"/>
+          <rect x="272" y="58" width="64" height="7" rx="3.5" fill="#93acd0"/>
+
+          <g stroke="#d8e2ee" stroke-width="1.8" stroke-linecap="round">
+            <path d="M232 90H368M232 108H368M232 126H368M232 144H368M232 162H368M232 180H368M232 198H368M232 216H368"/>
+          </g>
+          <path class="linha-anim" pathLength="1" d="M232 90H342M232 108H318M232 126H356M232 144H294" fill="none" stroke="#17b8c9" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <section id="recursos">
+    <div class="w">
+      <h2>Do miolo à impressão, num programa só</h2>
+      <p class="sub">Feito para papelaria personalizada e gráficas que produzem agendas, planners e cadernos em escala.</p>
+      <div class="g3">
+        <div class="c">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="30" height="26" rx="4"/><path d="M5 16h30M13 4v8M27 4v8M12 23h4M20 23h4M28 23h2"/></svg>
+          <h3>Datas automáticas</h3>
+          <p>Gera o ano inteiro sem digitar dia por dia: calendários, feriados, 1 ou 2 dias por página e visão semanal.</p>
+        </div>
+        <div class="c">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32C10 8 28 34 34 8"/><rect x="2" y="28" width="8" height="8"/><rect x="30" y="4" width="8" height="8"/></svg>
+          <h3>Editor visual rápido</h3>
+          <p>Motor acelerado pela placa de vídeo para ajustar fontes, cores, linhas, molduras e elementos com fluidez.</p>
+        </div>
+        <div class="c">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="28" height="30" rx="4"/><path d="M12 13h16M12 20h16M12 27h10"/></svg>
+          <h3>Páginas especiais</h3>
+          <p>Inclua dados pessoais, calendário anual, planejamento mensal, metas, contatos e folhas de anotações.</p>
+        </div>
+        <div class="c">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="30" height="26" rx="4"/><circle cx="15" cy="17" r="3"/><path d="M5 28l9-7 7 6 5-4 9 7"/></svg>
+          <h3>Biblioteca e IA</h3>
+          <p>Organize seus elementos prontos e use recursos de imagem para dar acabamento único a cada coleção.</p>
+        </div>
+        <div class="c">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V6h20v8M10 28H6V16h28v12h-4"/><rect x="10" y="23" width="20" height="11" rx="2"/></svg>
+          <h3>PDF vetorial e CloudApp</h3>
+          <p>Exporte em PDF nítido com textos e linhas em vetor ou mande direto para impressão pelo CloudApp.</p>
+        </div>
+        <div class="c">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M34 20a14 14 0 1 1-4-10M30 3v8h-8"/></svg>
+          <h3>Atualiza sozinho</h3>
+          <p>Ao abrir, confere se saiu versão nova no GitHub e atualiza automaticamente sem perder seus arquivos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa" id="fluxo">
+    <div class="w d2">
+      <div>
+        <h2>Personalize uma vez, gere o ano inteiro</h2>
+        <ul class="k">
+          <li><b>Layout consistente:</b> ajuste margens para espiral ou wire-o, fontes e cores em todo o miolo de uma só vez.</li>
+          <li><b>Prévia em tempo real:</b> navegue pelas miniaturas das páginas antes de exportar o arquivo final.</li>
+          <li><b>Reaproveite seus projetos:</b> mude o ano ou o tema e gere novas coleções em minutos.</li>
+          <li><b>Feito para produção:</b> arquivos leves, limpos e prontos para frente e verso.</li>
+        </ul>
+      </div>
+      <div class="painel-mock" aria-hidden="true">
+        <svg viewBox="0 0 440 290">
+          <rect width="440" height="290" rx="12" fill="#fff" stroke="#d8e2ee"/>
+          <rect x="0" y="0" width="440" height="36" rx="12" fill="#0b1f3a"/>
+          <rect x="0" y="24" width="440" height="12" fill="#0b1f3a"/>
+          <circle cx="20" cy="18" r="5" fill="#ff7a1a"/>
+          <circle cx="36" cy="18" r="5" fill="#17b8c9"/>
+          <circle cx="52" cy="18" r="5" fill="#1d6fd8"/>
+          <text x="72" y="22" font-family="Segoe UI,Arial" font-size="12" font-weight="600" fill="#c5d6ee">CloudAgenda — Miolo A5 (2027)</text>
+
+          <!-- Sidebar esquerda -->
+          <rect x="14" y="50" width="96" height="224" rx="8" fill="#f6f9fc" stroke="#d8e2ee"/>
+          <rect x="24" y="62" width="76" height="10" rx="4" fill="#12305a"/>
+          <rect x="24" y="84" width="76" height="24" rx="6" fill="#1d6fd8"/>
+          <rect x="24" y="116" width="76" height="24" rx="6" fill="#e6edf5"/>
+          <rect x="24" y="148" width="76" height="24" rx="6" fill="#e6edf5"/>
+          <rect x="24" y="180" width="76" height="24" rx="6" fill="#e6edf5"/>
+          <rect x="24" y="236" width="76" height="26" rx="7" fill="#ff7a1a"/>
+
+          <!-- Área central com página -->
+          <rect x="124" y="50" width="204" height="224" rx="8" fill="#f6f9fc" stroke="#d8e2ee"/>
+          <rect x="150" y="66" width="152" height="192" rx="6" fill="#fff" stroke="#c9d5e4" stroke-width="1.5"/>
+          <rect x="164" y="80" width="124" height="22" rx="4" fill="#17b8c9"/>
+          <g stroke="#d8e2ee" stroke-width="2" stroke-linecap="round">
+            <path d="M166 118H286M166 134H286M166 150H286M166 166H286M166 182H286M166 198H286M166 214H286M166 230H252"/>
+          </g>
+
+          <!-- Miniaturas direita -->
+          <rect x="342" y="50" width="84" height="224" rx="8" fill="#f6f9fc" stroke="#d8e2ee"/>
+          <rect x="354" y="62" width="60" height="44" rx="5" fill="#fff" stroke="#1d6fd8" stroke-width="2"/>
+          <rect x="354" y="116" width="60" height="44" rx="5" fill="#fff" stroke="#d8e2ee"/>
+          <rect x="354" y="170" width="60" height="44" rx="5" fill="#fff" stroke="#d8e2ee"/>
+          <rect x="354" y="224" width="60" height="38" rx="5" fill="#fff" stroke="#d8e2ee"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="formatos">
+    <div class="w">
+      <h2>Recursos e saída</h2>
+      <p class="sub">Esta é a versão de teste portátil para assinantes Premium experimentarem as novidades antes da liberação oficial.</p>
+      <div class="rol">
+        <table>
+          <tr><th>Recurso</th><th>Detalhes</th><th>Situação</th></tr>
+          <tr><td>Geração de miolos e datas</td><td>Anual, diário, semanal e páginas especiais</td><td><span class="e ok">Disponível</span></td></tr>
+          <tr><td>Exportação em PDF vetorial</td><td>Alta definição para impressão gráfica e caseira</td><td><span class="e ok">Disponível</span></td></tr>
+          <tr><td>Integração com CloudApp</td><td>Envio direto para impressão e conta Premium</td><td><span class="e ok">Disponível</span></td></tr>
+          <tr><td>Versão de teste portátil</td><td>Atualização automática pelo GitHub ao abrir</td><td><span class="e t">Em testes</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa" id="instalar">
+    <div class="w">
+      <h2>Como começar</h2>
+      <ol class="p">
+        <li><h3>Baixe</h3><p>É um arquivo só, portátil e sem instalador. Guarde numa pasta sua, como Documentos.</p></li>
+        <li><h3>Abra</h3><p>Se o Windows avisar que não conhece o programa, clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</p></li>
+        <li><h3>Entre com sua conta</h3><p>Faça login com a sua conta ativa do CloudApp Premium e comece a montar sua agenda.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="w">
+      <h2>Perguntas</h2>
+      <details>
+        <summary>Preciso de conta Premium?</summary>
+        <p>Sim. A versão de teste usa a mesma conta ativa do CloudApp Premium, CloudApp Vendas e CloudDraw.</p>
+      </details>
+      <details>
+        <summary>Como recebo as atualizações?</summary>
+        <p>Ao abrir, o CloudAgenda confere se existe versão nova no GitHub e atualiza automaticamente.</p>
+      </details>
+      <details>
+        <summary>Precisa instalar alguma coisa?</summary>
+        <p>Não. O <code>CloudAgenda-Teste.exe</code> é portátil: basta baixar e executar no Windows 10 ou 11 (64 bits).</p>
+      </details>
+      <details>
+        <summary>Onde ficam salvos os meus projetos?</summary>
+        <p>No seu próprio computador, na pasta onde você escolher salvar seus arquivos e PDFs.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="fim">
+    <div class="w">
+      <div class="fim-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+          <path d="M8 2v4M16 2v4M4 10h16"></path>
+          <path d="M8 14h3M8 17h6"></path>
+        </svg>
+      </div>
+      <h2>Pronto para criar sua agenda?</h2>
+      <p class="sub">Este botão baixa sempre a versão mais atual publicada.</p>
+      <div class="acoes">
+        <a class="b p" data-baixar href="https://github.com/cloudgraficaweb/cloudagenda-teste/releases/latest/download/CloudAgenda-Teste.exe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>
+          Baixar para Windows
+        </a>
+        <a class="b s" href="https://chat.whatsapp.com/DNMKYHKGSzm1JxBJLzHGXy" target="_blank" rel="noopener">Grupo de suporte</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="w">© Cloud Gráfica. CloudAgenda — Versão de teste para Windows.</div>
+</footer>
+
+<script>
+(async function(){
+  const repo = "cloudgraficaweb/cloudagenda-teste";
+  const meta = document.getElementById("release-meta");
+  const botoes = document.querySelectorAll("[data-baixar]");
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+      headers: { Accept: "application/vnd.github+json" }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    const asset = (data.assets || []).find(a => a.name.toLowerCase().endsWith(".exe")) || (data.assets || [])[0];
+    if (asset && asset.browser_download_url) {
+      botoes.forEach(b => b.href = asset.browser_download_url);
+    }
+    const partes = [];
+    if (data.tag_name) partes.push(`Versão ${data.tag_name}`);
+    if (asset && asset.size) partes.push(`${(asset.size / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`);
+    if (data.published_at) partes.push(`Atualizado em ${new Date(data.published_at).toLocaleDateString("pt-BR")}`);
+    partes.push("Windows 10 e 11, 64 bits");
+    meta.textContent = partes.join(" • ");
+  } catch (_) {}
+})();
+</script>
+</body>
+</html>
